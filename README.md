@@ -101,15 +101,17 @@ tar -xzf /mnt/storage/MediaServer/backup/media-server-<LATEST>.tar.gz -C . provi
 ./setup_cron.sh
 ```
 
-### 4. Update Machine-Specific LAN Settings in Plex
-Because `plex` runs in a Docker bridge network (`172.18.0.0/16`), update these settings in **Plex -> Settings -> Network** (Show Advanced) or in `provision/plex/Library/Application Support/Plex Media Server/Preferences.xml` whenever the host IP or LAN subnet changes:
+### 4. Update Machine-Specific LAN & VPN Settings in Plex
+Because `plex` runs in a Docker bridge network (`172.18.0.0/16`), update these settings in **Plex -> Settings -> Network** (Show Advanced) or in `provision/plex/Library/Application Support/Plex Media Server/Preferences.xml` whenever the host IP, LAN subnet, or router OpenVPN subnet changes:
 
 | Setting (UI / `Preferences.xml`) | Value | Purpose |
 | :--- | :--- | :--- |
-| **LAN Networks** (`LanNetworksBandwidth`) | `<YOUR_LAN_SUBNET>/24` | Prevents Docker bridge from treating local LAN streams as `WAN` (`local="0"`). |
+| **LAN Networks** (`LanNetworksBandwidth`) | `<YOUR_LAN_SUBNET>/24,<YOUR_VPN_SUBNET>/24` *(e.g. `192.168.50.0/24,10.8.0.0/24`)* | Prevents Docker bridge from treating local LAN or router OpenVPN streams as `WAN` (`local="0"`). |
 | **Custom server access URLs** (`customConnections`) | `http://<YOUR_HOST_LAN_IP>:32400` | Publishes the host's real LAN IP to `plex.tv` instead of the internal `172.18.0.x` container IP. |
 | **List of IP addresses and networks that are allowed without auth** (`allowedNetworks`) | `<YOUR_LAN_SUBNET>/255.255.255.0` | Allows local LAN devices to reach Plex without remote auth issues. |
 | **Transcoder temporary directory** (`TranscoderTempDirectory`) | `/transcode` | Uses the 2 GB RAM `tmpfs` mount defined in `docker-compose.yml` (*Settings -> Transcoder*). |
+
+> **Remote viewing via OpenVPN:** Including the router's OpenVPN subnet (`10.8.0.0/24`) in `LanNetworksBandwidth` lets remote phones/laptops connected over OpenVPN stream directly as **Local** (`local="1"`, `relayed="0"`, HTTPS) without enabling Plex Remote Access or forwarding port `32400`. In the Plex mobile app, set **Settings -> Quality -> Cellular Streaming** to **Maximum / Original** so cellular VPN playback Direct Plays instead of transcoding down to SD.
 
 ---
 
@@ -123,7 +125,7 @@ Because `plex` runs in a Docker bridge network (`172.18.0.0/16`), update these s
 ### Plex (`http://<host>:32400/web`)
 - Add libraries pointing to `/data/media/movies` and `/data/media/tv`.
 - **Settings -> Library:** Enable **Scan my library automatically** and **Run a partial scan when changes are detected**.
-- Apply the network and transcoder settings from [Post-Setup Step 4](#4-update-machine-specific-lan-settings-in-plex).
+- Apply the network and transcoder settings from [Post-Setup Step 4](#4-update-machine-specific-lan--vpn-settings-in-plex).
 
 ### Seerr (`http://<host>:10500`)
 - **Settings -> Plex:** Hostname/IP `plex`, Port `32400`.

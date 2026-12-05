@@ -43,9 +43,9 @@ A living checklist tracking all identified fixes, optimizations, and architectur
 
 ## Phase 2: Playback Performance & Indexer Health
 
-- [x] **2.2 Configure Plex LAN Subnet (`LanNetworksBandwidth="192.168.50.0/24"`)**
-  - **Issue**: Because Plex runs in a Docker bridge network (`172.18.0.0/16`) without `LanNetworksBandwidth` set, Plex classified all local `192.168.50.x` devices (including the Xiaomi TV Box S 3rd Gen `MiTV-AFMU0`) as `WAN` (`local="0"`).
-  - **Action**: Set `LanNetworksBandwidth="192.168.50.0/24"` in Plex `Preferences.xml` (verified direct play of 1080p 10-bit HEVC + AAC 5.1 with zero transcoding).
+- [x] **2.2 Configure Plex LAN & OpenVPN Subnets (`LanNetworksBandwidth="192.168.50.0/24,10.8.0.0/24"`)**
+  - **Issue**: Because Plex runs in a Docker bridge network (`172.18.0.0/16`) without `LanNetworksBandwidth` set, Plex classified local `192.168.50.x` devices (including the Xiaomi TV Box S 3rd Gen `MiTV-AFMU0`) and router OpenVPN clients (`10.8.0.x`) as `WAN` (`local="0"`).
+  - **Action**: Set `LanNetworksBandwidth="192.168.50.0/24,10.8.0.0/24"` in Plex `Preferences.xml` (verified `local="1"` / `location="lan"` / `relayed="0"` over cellular OpenVPN `10.8.0.6` and Direct Play on LAN).
 
 - [x] **2.5 Fix Broken Prowlarr Indexer Definitions & Rate-Limited Indexers**
   - **Issue**: `RuTracker.RU` and `BitSearch` had missing/obsolete definitions (`IndexerNoDefinitionCheck`), and `1337x`, `ExtraTorrent.st`, `kickasstorrents.ws`, and `Uindex` had been failing for months (`IndexerLongTermStatusCheck`).
