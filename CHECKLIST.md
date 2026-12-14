@@ -7,7 +7,7 @@ A living checklist tracking all identified fixes, optimizations, and architectur
 ## Progress Overview
 
 - **Phase 1: Critical Bug Fixes & Stability** `[ 5 / 5 ]`
-- **Phase 2: Playback Performance & Indexer Health** `[ 2 / 2 ]`
+- **Phase 2: Playback Performance & Indexer Health** `[ 3 / 3 ]`
 - **Phase 3: Storage, Cleanup & I/O Optimization** `[ 5 / 5 ]`
 - **Phase 5: Missing Services & Stack Expansion (Optional)** `[ 1 / 2 ]`
 - **Phase 6: Docker Best Practices & Long-Term Maintenance** `[ 5 / 5 ]`
@@ -51,6 +51,11 @@ A living checklist tracking all identified fixes, optimizations, and architectur
   - **Issue**: `RuTracker.RU` and `BitSearch` had missing/obsolete definitions (`IndexerNoDefinitionCheck`), and `1337x`, `ExtraTorrent.st`, `kickasstorrents.ws`, and `Uindex` had been failing for months (`IndexerLongTermStatusCheck`).
   - **Action**: Removed the 6 broken indexers, added and verified 4 working trackers (`EZTV`, `YTS`, `LimeTorrents`, `Nyaa.si`) alongside `Knaben`, `The Pirate Bay`, and `TorrentDownload` (7 active indexers total), and synced to Radarr and Sonarr.
   - **Verification**: Verified Prowlarr, Radarr, and Sonarr `/health` endpoints report zero warnings/errors.
+
+- [x] **2.6 Harden Radarr, Sonarr & Prowlarr against fake executable torrents**
+  - **Issue**: Public trackers occasionally serve spoofed releases containing `.exe` payloads (e.g. `1080p.WEB-DL.DDP5.1.x265-NTb.exe`) that stall in `importPending` without auto-replacing.
+  - **Action**: Enabled **Fail Downloads** (`Executables` + `Potentially Dangerous`) across all Sonarr/Radarr indexers and enabled **Sync Reject Blocklisted Torrent Hashes While Grabbing** on both apps in Prowlarr (keeping qBittorrent's *Excluded file names* off so `failDownloads` triggers automatic deletion, blocklisting, and re-search).
+  - **Verification**: Triggered Prowlarr `ApplicationIndexerSync` and verified both `failDownloads=[0, 1]` and `rejectBlocklistedTorrentHashesWhileGrabbing=True` persist across syncs.
 
 ---
 

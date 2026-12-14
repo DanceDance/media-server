@@ -124,7 +124,7 @@ Because `plex` runs in a Docker bridge network (`172.18.0.0/16`), update these s
 
 ### Plex (`http://<host>:32400/web`)
 - Add libraries pointing to `/data/media/movies` and `/data/media/tv`.
-- **Settings -> Library:** Enable **Scan my library automatically** and **Run a partial scan when changes are detected**.
+- **Settings -> Library:** Enable **Scan my library automatically**, **Run a partial scan when changes are detected**, and **Allow media deletion** (`allowMediaDeletion="1"`, owner account only).
 - Apply the network and transcoder settings from [Post-Setup Step 4](#4-update-machine-specific-lan--vpn-settings-in-plex).
 
 ### Seerr (`http://<host>:10500`)
@@ -142,17 +142,20 @@ Because `plex` runs in a Docker bridge network (`172.18.0.0/16`), update these s
 - **Categories:** `radarr` -> `/data/downloads/movies`, `sonarr` -> `/data/downloads/tv`
 - **Options -> Connection -> Listening Port:** `51413` (set automatically via `TORRENTING_PORT=51413` in `docker-compose.yml`).
 - **Options -> BitTorrent -> Seeding Limits:** Enable **When ratio reaches** `0` -> **Pause torrent**.
+- **Options -> Downloads:** Leave **Excluded file names** disabled (unless running Cleanuparr) so Radarr/Sonarr's **Fail Downloads** check can detect and auto-replace fake executable torrents.
 
 ### Prowlarr (`http://<host>:10503`) & FlareSolverr
 - **Settings -> Indexers -> Add -> FlareSolverr:** Host `http://flaresolverr:8191`, Timeout `60s`, Tag `flaresolverr`.
 - **Settings -> Apps:**
   - **Radarr:** Prowlarr `http://prowlarr:9696`, Radarr `http://radarr:7878`, Sync Level `Full Sync`.
   - **Sonarr:** Prowlarr `http://prowlarr:9696`, Sonarr `http://sonarr:8989`, Sync Level `Full Sync`.
+  - Enable **Sync Reject Blocklisted Torrent Hashes While Grabbing** (*Show Advanced*) on both apps.
 
 ### Radarr (`http://<host>:10501`) & Sonarr (`http://<host>:10502`)
-- **Settings -> Download Clients -> qBittorrent:** Host `qbittorrent`, Port `10504`, Category `radarr` / `sonarr`.
+- **Settings -> Download Clients -> qBittorrent:** Host `qbittorrent`, Port `10504`, Category `radarr` / `sonarr` (keep **Failed Download Handling -> Redownload Failed** enabled).
+- **Settings -> Indexers (Show Advanced):** Set **Fail Downloads** to **Executables** and **Potentially Dangerous** on all indexers so fake `.exe`/`.lnk` torrents are automatically deleted, blocklisted, and replaced.
 - **Settings -> Media Management:**
-  - Enable **Use Hardlinks instead of Copy** (`copyUsingHardlinks: true`) and **Unmonitor Deleted Movies** (Radarr).
+  - Enable **Use Hardlinks instead of Copy** (`copyUsingHardlinks: true`), **Unmonitor Deleted Movies** (Radarr), and **Unmonitor Deleted Episodes** (Sonarr).
   - **Root Folders:** `/data/media/movies` (Radarr) and `/data/media/tv` (Sonarr).
   - **Radarr Naming:** Movie Folder `{Movie Title} ({Release Year})`, Standard Movie `{Movie Title} ({Release Year}) {Quality Full}`.
   - **Sonarr Naming:** Series Folder `{Series TitleYear}`, Season Folder `Season {season:00}`, Standard Episode `S{season:00}E{episode:00} - {Series Title} - {Episode Title} {Quality Full}`.
